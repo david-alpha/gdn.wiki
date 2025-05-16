@@ -22,6 +22,7 @@ Route définie ainsi :
 
 #[Route('/article/{id}', name: 'article_show')]
 public function show(int $id) { ... }
+
 Lien dans Twig :
 
 <a href="{{ path('article_show', { 'id': article.id }) }}">Voir l'article</a>
