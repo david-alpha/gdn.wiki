@@ -11,7 +11,9 @@ Ici :
 
 app_home est le nom de la route (défini dans le contrôleur ou dans le fichier de routing).
 path() génère automatiquement l’URL correspondante (par exemple / si c’est la page d’accueil).
-📌 Avec des paramètres
+
+**Avec des paramètres**
+
 Si la route contient des paramètres dynamiques, on les passe sous forme de tableau.
 
 Exemple :
