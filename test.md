@@ -76,3 +76,120 @@ INSERT INTO note_tag (note_id, tag_id) VALUES
 (23, 5), (23, 8),
 (24, 7), (24, 9),
 (25, 10), (25, 1);
+
+
+// src/Controller/DashboardController.php
+namespace App\Controller;
+
+use App\Entity\Note;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+final class DashboardController extends AbstractController
+{
+    #[IsGranted('ROLE_USER')]
+    #[Route('/dashboard', name: 'app_dashboard')]
+    public function index(): Response
+    {
+        return $this->render('dashboard/index.html.twig', [
+            'controller_name' => 'DashboardController',
+        ]);
+    }
+
+    #[IsGranted('ROLE_USER')]
+    #[Route('/dashboardExemple', name: 'app_dashboard_exemple')]
+    public function dashboardExemple(): Response
+    {
+        return $this->render('dashboard/exemple.html.twig', [
+            'controller_name' => 'DashboardController',
+        ]);
+    }
+
+    // Admin : démonstration de 3 critères
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/dashboardAdmin', name: 'app_dashboard_admin')]
+    public function dashboardAdmin(EntityManagerInterface $em): Response
+    {
+        $user = $this->getUser();
+
+        // Critère 1 : Notes "En cours"
+        $notesEnCours = $em->createQueryBuilder()
+            ->select('n')
+            ->from(Note::class, 'n')
+            ->join('n.etat', 'e')
+            ->where('e.nom = :etat')
+            ->setParameter('etat', 'En cours')
+            ->getQuery()
+            ->getResult();
+
+        // Critère 2 : Notes taguées "Urgent"
+        $notesUrgentes = $em->createQueryBuilder()
+            ->select('n')
+            ->from(Note::class, 'n')
+            ->join('n.tag', 't')
+            ->where('t.nom = :tag')
+            ->setParameter('tag', 'Urgent')
+            ->getQuery()
+            ->getResult();
+
+        // Critère 3 : Notes de l'utilisateur connecté
+        $notesUtilisateur = $em->getRepository(Note::class)->findBy(['user' => $user]);
+
+        return $this->render('dashboard/admin.html.twig', [
+            'notes_en_cours' => $notesEnCours,
+            'notes_urgentes' => $notesUrgentes,
+            'notes_utilisateur' => $notesUtilisateur,
+        ]);
+    }
+}
+<div class="container mt-4">
+    <h1 class="mb-4">Admin – Vue des notes filtrées</h1>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h5 class="text-primary">📌 Notes "En cours"</h5>
+            <ul class="list-group mb-4">
+                {% for note in notes_en_cours %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ note.titre }}
+                        <span class="badge bg-warning text-dark">{{ note.etat.nom }}</span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item">Aucune note en cours</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="col-md-4">
+            <h5 class="text-danger">⚡ Notes urgentes</h5>
+            <ul class="list-group mb-4">
+                {% for note in notes_urgentes %}
+                    <li class="list-group-item">
+                        {{ note.titre }}<br>
+                        <small class="text-muted">{{ note.etat.nom }}</small>
+                    </li>
+                {% else %}
+                    <li class="list-group-item">Aucune note urgente</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="col-md-4">
+            <h5 class="text-success">👤 Vos notes</h5>
+            <ul class="list-group mb-4">
+                {% for note in notes_utilisateur %}
+                    <li class="list-group-item">
+                        {{ note.titre }}<br>
+                        <small class="text-muted">{{ note.etat.nom }}</small>
+                    </li>
+                {% else %}
+                    <li class="list-group-item">Aucune note liée à vous</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
