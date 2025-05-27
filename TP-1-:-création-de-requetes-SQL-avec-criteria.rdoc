@@ -1,5 +1,6 @@
 ✅ 1. Requête simple : Toutes les VieNote d'une Note donnée
 
+`
 $vieNotes = $entityManager->getRepository(VieNote::class)
     ->createQueryBuilder('v')
     ->where('v.note = :note')
@@ -7,6 +8,7 @@ $vieNotes = $entityManager->getRepository(VieNote::class)
     ->orderBy('v.modifiedAt', 'DESC')
     ->getQuery()
     ->getResult();
+'
 
 🔍 Utilité : Afficher l’historique d’une note spécifique, classé du plus récent au plus ancien.
 ✅ 2. Avec Criteria : récupérer les 5 dernières modifications d’un utilisateur
@@ -36,3 +38,34 @@ Pour une requête en base complète, privilégie le QueryBuilder.
     `->getResult();`
 
 🔍 Cela récupère toutes les VieNote d’un utilisateur avec la Note associée, pour éviter les requêtes supplémentaires (addSelect('n')).
+✅ 4. VieNote liées à une Note avec le nom de l’utilisateur
+
+$vieNotes = $entityManager->getRepository(VieNote::class)
+    ->createQueryBuilder('v')
+    ->join('v.modifiedBy', 'u')
+    ->addSelect('u')
+    ->where('v.note = :note')
+    ->setParameter('note', $note)
+    ->orderBy('v.modifiedAt', 'DESC')
+    ->getQuery()
+    ->getResult();
+
+🔍 Utilité : Idéal pour afficher une phrase comme :
+
+    "Le User.nom a modifié la note le modifiedAt"
+
+✅ 5. Requête complexe : VieNote modifiées par un utilisateur sur une période
+
+$from = new \DateTimeImmutable('-1 month');
+$to = new \DateTimeImmutable('now');
+
+$vieNotes = $entityManager->getRepository(VieNote::class)
+    ->createQueryBuilder('v')
+    ->where('v.modifiedBy = :user')
+    ->andWhere('v.modifiedAt BETWEEN :from AND :to')
+    ->setParameter('user', $user)
+    ->setParameter('from', $from)
+    ->setParameter('to', $to)
+    ->orderBy('v.modifiedAt', 'DESC')
+    ->getQuery()
+    ->getResult();
