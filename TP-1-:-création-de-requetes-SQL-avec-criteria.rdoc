@@ -13,7 +13,7 @@ $vieNotes = $entityManager->getRepository(VieNote::class)
 🔍 Utilité : Afficher l’historique d’une note spécifique, classé du plus récent au plus ancien.
 ✅ 2. Avec Criteria : récupérer les 5 dernières modifications d’un utilisateur
 
-use Doctrine\\Common\Collections\Criteria;
+use Doctrine\\Common\\Collections\\Criteria;
 
 $criteria = Criteria::create()
     ->where(Criteria::expr()->eq('modifiedBy', $user))
